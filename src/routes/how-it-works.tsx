@@ -64,7 +64,7 @@ function HowItWorksPage() {
                 <p className="mt-2 text-muted-foreground">{s.text}</p>
               </div>
               <ul className="space-y-3">
-                {DETAILS[s.n].map((d) => (
+                {(DETAILS[s.n] ?? []).map((d) => (
                   <li key={d} className="flex items-start gap-3 text-foreground">
                     <span
                       className={

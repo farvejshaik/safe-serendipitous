@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { MotionConfig } from "framer-motion";
+import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -128,15 +129,17 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        <Navbar />
-        <main>
-          {/* Required: nested routes render here. */}
-          <Outlet />
-        </main>
-        <Footer />
-      </MotionConfig>
-    </QueryClientProvider>
+    <ClerkProvider signInUrl="/sign-in" afterSignOutUrl="/">
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <Navbar />
+          <main>
+            {/* Required: nested routes render here. */}
+            <Outlet />
+          </main>
+          <Footer />
+        </MotionConfig>
+      </QueryClientProvider>
+    </ClerkProvider>
   );
 }

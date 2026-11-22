@@ -1,5 +1,7 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
+import { clerkMiddleware } from "@clerk/tanstack-react-start/server";
+
 import { renderErrorPage } from "./lib/error-page";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -31,5 +33,6 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  // clerkMiddleware verifies the Clerk session on every request so auth() works in server functions.
+  requestMiddleware: [errorMiddleware, csrfMiddleware, clerkMiddleware()],
 }));
