@@ -6,7 +6,7 @@ export const Route = createFileRoute("/sign-in")({
   beforeLoad: async () => {
     const state = await getAuthState();
     if (state.userId) {
-      throw redirect({ to: state.onboardingComplete ? "/dashboard" : "/onboarding" });
+      throw redirect({ to: "/" });
     }
   },
   head: () => ({
