@@ -15,3 +15,12 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+describe("Member pages", () => {
+  it("has dashboard, onboarding and sign-in pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/dashboard").at(-1)?.routeId).toBe("/_authenticated/dashboard");
+    expect(router.matchRoutes("/onboarding").at(-1)?.routeId).toBe("/_authenticated/onboarding");
+    expect(router.matchRoutes("/sign-in").at(-1)?.routeId).toBe("/sign-in");
+  });
+});

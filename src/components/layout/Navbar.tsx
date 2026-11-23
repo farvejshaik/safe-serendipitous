@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import { AuthNavActions } from "@/components/layout/AuthNavActions";
 import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -67,11 +67,7 @@ export function Navbar() {
         </ul>
 
         <div className="hidden lg:block">
-          <Button asChild variant="hero" size="default" className="h-11 px-6">
-            <Link to="/get-started">
-              Get Started <ArrowRight />
-            </Link>
-          </Button>
+          <AuthNavActions />
         </div>
 
         <button
@@ -118,11 +114,7 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-auto pb-4">
-                <Button asChild variant="hero" size="xl" className="w-full">
-                  <Link to="/get-started">
-                    Get Started <ArrowRight />
-                  </Link>
-                </Button>
+                <AuthNavActions mobile />
                 <p className="mt-4 text-center text-sm text-muted-foreground">
                   Come. Connect. Converse.
                 </p>

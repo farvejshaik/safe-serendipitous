@@ -20,7 +20,7 @@ type Flow = "signIn" | "signUp";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function PhoneSignInForm({ redirectTo = "/" }: { redirectTo?: string }) {
+export function PhoneSignInForm({ redirectTo = "/dashboard" }: { redirectTo?: string }) {
   const { isLoaded } = useAuth();
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
