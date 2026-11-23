@@ -8,7 +8,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const TITLE = "Get started with RaaVe";
 const DESC =
-  "Join RaaVe with your mobile number. Verify with a one-time SMS code, add your name, pick your interests and you're in.";
+  "Join RaaVe in one tap with Google. Add your name, pick your interests and you're in.";
 
 export const Route = createFileRoute("/get-started")({
   head: () => ({
@@ -63,8 +63,8 @@ function GetStartedPage() {
             Your RaaVe journey <span className="text-gradient">starts here.</span>
           </motion.h1>
           <p className="mx-auto mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">
-            Sign up with your Indian mobile number — no passwords. Verify with a one-time SMS
-            code, tell us your name and interests, and your profile is ready in a minute.
+            Sign up in one tap with Google — no passwords. Tell us your name and interests,
+            and your profile is ready in a minute.
           </p>
 
           <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start">

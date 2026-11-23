@@ -16,6 +16,7 @@ import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SsoCallbackRouteImport } from './routes/sso-callback'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 
@@ -53,6 +54,11 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SsoCallbackRoute = SsoCallbackRouteImport.update({
+  id: '/sso-callback',
+  path: '/sso-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/sso-callback': typeof SsoCallbackRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
 }
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/sso-callback': typeof SsoCallbackRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
 }
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/safety': typeof SafetyRoute
   '/sign-in': typeof SignInRoute
+  '/sso-callback': typeof SsoCallbackRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
 }
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/safety'
     | '/sign-in'
+    | '/sso-callback'
     | '/dashboard'
     | '/onboarding'
   fileRoutesByTo: FileRoutesByTo
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/safety'
     | '/sign-in'
+    | '/sso-callback'
     | '/dashboard'
     | '/onboarding'
   id:
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/safety'
     | '/sign-in'
+    | '/sso-callback'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
   fileRoutesById: FileRoutesById
@@ -138,6 +150,7 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   SafetyRoute: typeof SafetyRoute
   SignInRoute: typeof SignInRoute
+  SsoCallbackRoute: typeof SsoCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sso-callback': {
+      id: '/sso-callback'
+      path: '/sso-callback'
+      fullPath: '/sso-callback'
+      preLoaderRoute: typeof SsoCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -229,6 +249,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   SafetyRoute: SafetyRoute,
   SignInRoute: SignInRoute,
+  SsoCallbackRoute: SsoCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, Compass, Loader2, LogOut, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, Compass, Loader2, LogOut, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMyProfile } from "@/lib/auth/auth.functions";
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -52,9 +52,9 @@ function DashboardPage() {
             <h1 className="mt-2 text-4xl font-extrabold text-foreground sm:text-5xl">
               Hi, <span className="text-gradient">{me.firstName || "there"}</span>
             </h1>
-            {me.phoneLast4 && (
+            {me.email && (
               <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <Phone className="size-4" /> Signed in with the number ending {me.phoneLast4}
+                <Mail className="size-4" /> Signed in with Google as {me.email}
               </p>
             )}
           </div>

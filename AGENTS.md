@@ -31,6 +31,6 @@ use the editor.
 
 ## Project rules
 
-- Auth is Clerk (`@clerk/tanstack-react-start`), phone + SMS code only; no Supabase auth. Why: user's chosen identity provider; a future NestJS backend verifies Clerk session tokens.
+- Auth is Clerk (`@clerk/tanstack-react-start`), Google sign-in only (custom button → `/sso-callback`); no Supabase auth. Why: user's chosen identity provider; a future NestJS backend verifies Clerk session tokens.
 - Member-only pages live under `src/routes/_authenticated/`, whose `beforeLoad` checks the Clerk session on the server via `getAuthState`; every server function re-checks `auth()` itself. Why: route guards don't protect server-function endpoints.
 - Onboarding status and interests are stored in Clerk `publicMetadata`, written only by server functions. Why: the browser can't tamper with it, and there's no database yet.

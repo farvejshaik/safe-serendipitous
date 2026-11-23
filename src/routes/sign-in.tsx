@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { PhoneSignInForm } from "@/components/auth/PhoneSignInForm";
+import { GoogleSignInCard } from "@/components/auth/GoogleSignInCard";
 import { getAuthState } from "@/lib/auth/auth.functions";
 
 const SAFE_REDIRECTS = ["/dashboard", "/onboarding"] as const;
@@ -20,9 +20,9 @@ export const Route = createFileRoute("/sign-in")({
   head: () => ({
     meta: [
       { title: "Log in to RaaVe" },
-      { name: "description", content: "Log in or create your RaaVe account with your mobile number and a one-time SMS code." },
+      { name: "description", content: "Log in or create your RaaVe account in one tap with Google." },
       { property: "og:title", content: "Log in to RaaVe" },
-      { property: "og:description", content: "Log in or create your RaaVe account with your mobile number and a one-time SMS code." },
+      { property: "og:description", content: "Log in or create your RaaVe account in one tap with Google." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
@@ -39,7 +39,7 @@ function SignInPage() {
       <div aria-hidden className="glow-purple absolute -left-32 top-0 size-[520px] opacity-70" />
       <div aria-hidden className="glow-orange absolute -right-20 bottom-0 size-[380px] opacity-60" />
       <div className="container-page relative flex min-h-[calc(100dvh-72px)] items-center justify-center py-12">
-        <PhoneSignInForm redirectTo={to ?? "/dashboard"} />
+        <GoogleSignInCard redirectTo={to ?? "/dashboard"} />
       </div>
     </section>
   );

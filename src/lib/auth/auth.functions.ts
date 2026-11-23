@@ -10,7 +10,7 @@ export type AuthState = {
 export type MyProfile = {
   firstName: string;
   interests: string[];
-  phoneLast4: string | null;
+  email: string | null;
   memberSince: number;
 };
 
@@ -31,11 +31,11 @@ export const getMyProfile = createServerFn({ method: "GET" }).handler(async (): 
   if (!isAuthenticated || !userId) throw new Error("Please sign in again.");
   const user = await clerkClient().users.getUser(userId);
   const raw = user.publicMetadata?.["interests"];
-  const phone = user.primaryPhoneNumber?.phoneNumber ?? user.phoneNumbers[0]?.phoneNumber ?? null;
+  const email = user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? null;
   return {
     firstName: user.firstName ?? "",
     interests: Array.isArray(raw) ? raw.filter((i): i is string => typeof i === "string") : [],
-    phoneLast4: phone ? phone.slice(-4) : null,
+    email,
     memberSince: user.createdAt,
   };
 });

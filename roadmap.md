@@ -5,4 +5,5 @@
 - [x] Onboarding (name + interests) and dashboard, both sign-in protected
 - [x] Log In / Log Out in the menu; Get Started button points to sign-in
 - [x] Verify sign-in (real SMS delivery untested) → onboarding → dashboard → log out end to end
-- [ ] User: rotate the Clerk secret key and enable phone-only SMS sign-in (India) in Clerk Dashboard
+- [x] Replace phone sign-in with Continue with Google only
+- [ ] User: rotate the Clerk secret key; in Clerk Dashboard turn off phone sign-in and keep Google on (add own Google credentials before going live)

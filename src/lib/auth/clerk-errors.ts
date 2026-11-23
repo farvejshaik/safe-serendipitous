@@ -22,27 +22,19 @@ export function friendlyAuthError(error: unknown): string {
   }
 
   switch (code) {
-    case "form_code_incorrect":
-      return "That code isn't right. Check the SMS and try again.";
-    case "verification_expired":
-      return "This code has expired. Tap “Resend code” to get a new one.";
-    case "verification_failed":
-      return "Too many incorrect attempts. Request a new code to continue.";
-    case "form_param_format_invalid":
-    case "form_identifier_invalid":
-    case "form_param_value_invalid":
-      return "That mobile number doesn't look right. Please check it.";
-    case "phone_number_not_allowed":
-    case "unsupported_country_code":
-      return "SMS sign-in isn't available for this number yet.";
     case "strategy_for_user_invalid":
+    case "oauth_provider_not_enabled":
     case "form_identifier_not_allowed":
-      return "Phone sign-in isn't enabled yet. Please try again later.";
+      return "Google sign-in isn't enabled yet. Please try again later.";
+    case "external_account_exists":
+    case "identifier_already_signed_in":
+    case "session_exists":
+      return "You're already signed in.";
+    case "oauth_access_denied":
+      return "Google sign-in was cancelled. Try again when you're ready.";
     case "captcha_invalid":
     case "captcha_unavailable":
       return "We couldn't verify you're human. Refresh the page and try again.";
-    case "session_exists":
-      return "You're already signed in.";
   }
 
   if (e.name === "ClerkOfflineError" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
