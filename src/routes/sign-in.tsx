@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { GoogleSignInCard } from "@/components/auth/GoogleSignInCard";
 import { getAuthState } from "@/lib/auth/auth.functions";
+import { withNetworkRetry } from "@/lib/auth/retry";
 
 const SAFE_REDIRECTS = ["/dashboard", "/onboarding"] as const;
 type SafeRedirect = (typeof SAFE_REDIRECTS)[number];
@@ -12,8 +13,9 @@ export const Route = createFileRoute("/sign-in")({
     return SAFE_REDIRECTS.includes(r as SafeRedirect) ? { redirect: r as SafeRedirect } : {};
   },
   beforeLoad: async () => {
-    const state = await getAuthState();
-    if (state.userId) {
+    // If the server can't be reached, just show the login page instead of crashing.
+    const state = await withNetworkRetry(() => getAuthState()).catch(() => null);
+    if (state?.userId) {
       throw redirect({ to: state.onboardingComplete ? "/dashboard" : "/onboarding" });
     }
   },

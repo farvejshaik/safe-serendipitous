@@ -4,9 +4,10 @@ import { motion } from "framer-motion";
 import { ArrowRight, Compass, Loader2, LogOut, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMyProfile } from "@/lib/auth/auth.functions";
+import { withNetworkRetry } from "@/lib/auth/retry";
 import { useSignOut } from "@/hooks/use-sign-out";
 
-const profileQuery = queryOptions({ queryKey: ["me"], queryFn: () => getMyProfile() });
+const profileQuery = queryOptions({ queryKey: ["me"], queryFn: () => withNetworkRetry(() => getMyProfile()) });
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   beforeLoad: ({ context }) => {

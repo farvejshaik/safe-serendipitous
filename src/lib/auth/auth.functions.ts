@@ -41,7 +41,7 @@ export const getMyProfile = createServerFn({ method: "GET" }).handler(async (): 
 });
 
 export const completeOnboarding = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => validateOnboarding(input))
+  .validator((input: unknown) => validateOnboarding(input))
   .handler(async ({ data }) => {
     const { isAuthenticated, userId } = await auth();
     if (!isAuthenticated || !userId) throw new Error("Please sign in again.");
