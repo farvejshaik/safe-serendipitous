@@ -375,6 +375,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      block_raave_user: {
+        Args: { p_target: string; p_user: string }
+        Returns: undefined
+      }
       discovery_candidates: {
         Args: { p_max_km?: number; p_user: string }
         Returns: {
@@ -391,6 +395,16 @@ export type Database = {
       record_swipe: {
         Args: { p_action: string; p_swiper: string; p_target: string }
         Returns: Json
+      }
+      save_raave_profile: {
+        Args: {
+          p_interests: string[]
+          p_photo: string
+          p_preferences: Json
+          p_profile: Json
+          p_user: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
