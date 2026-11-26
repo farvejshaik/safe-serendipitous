@@ -33,4 +33,7 @@ use the editor.
 
 - Auth is Clerk (`@clerk/tanstack-react-start`), Google sign-in only (custom button → `/sso-callback`); no Supabase auth. Why: user's chosen identity provider; a future NestJS backend verifies Clerk session tokens.
 - Member-only pages live under `src/routes/_authenticated/`, whose `beforeLoad` checks the Clerk session on the server via `getAuthState`; every server function re-checks `auth()` itself. Why: route guards don't protect server-function endpoints.
-- Onboarding status and interests are stored in Clerk `publicMetadata`, written only by server functions. Why: the browser can't tamper with it, and there's no database yet.
+- Profiles, preferences and onboarding completion live in PostgreSQL, not Clerk metadata. Why: discovery and matching require transactional relational data.
+- Clerk-authenticated server functions verify identity before loading the service client, scope every operation by that identity, and return narrow DTOs; tables deny all browser access. Why: Clerk owns auth, and no Cloud Auth session or role is used.
+- Matching and profile completion use database transactions; pair advisory locks serialize swipes and blocks. Why: concurrent likes must create exactly one match and conversation.
+- Member photos use a private bucket with short-lived signed reads and owner-scoped uploads. Why: discovery must not expose public permanent photo URLs.

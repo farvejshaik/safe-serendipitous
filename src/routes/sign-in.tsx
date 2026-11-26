@@ -3,7 +3,7 @@ import { GoogleSignInCard } from "@/components/auth/GoogleSignInCard";
 import { getAuthState } from "@/lib/auth/auth.functions";
 import { withNetworkRetry } from "@/lib/auth/retry";
 
-const SAFE_REDIRECTS = ["/dashboard", "/onboarding"] as const;
+const SAFE_REDIRECTS = ["/dashboard", "/onboarding", "/discover"] as const;
 type SafeRedirect = (typeof SAFE_REDIRECTS)[number];
 
 export const Route = createFileRoute("/sign-in")({
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/sign-in")({
     // If the server can't be reached, just show the login page instead of crashing.
     const state = await withNetworkRetry(() => getAuthState()).catch(() => null);
     if (state?.userId) {
-      throw redirect({ to: state.onboardingComplete ? "/dashboard" : "/onboarding" });
+      throw redirect({ to: state.onboardingComplete ? "/discover" : "/onboarding" });
     }
   },
   head: () => ({
@@ -41,7 +41,7 @@ function SignInPage() {
       <div aria-hidden className="glow-purple absolute -left-32 top-0 size-[520px] opacity-70" />
       <div aria-hidden className="glow-orange absolute -right-20 bottom-0 size-[380px] opacity-60" />
       <div className="container-page relative flex min-h-[calc(100dvh-72px)] items-center justify-center py-12">
-        <GoogleSignInCard redirectTo={to ?? "/dashboard"} />
+        <GoogleSignInCard redirectTo={to ?? "/discover"} />
       </div>
     </section>
   );

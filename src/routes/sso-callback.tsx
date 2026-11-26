@@ -29,7 +29,7 @@ function SSOCallbackPage() {
       <Loader2 className="size-8 animate-spin text-brand-purple" />
       <p className="text-sm font-medium text-muted-foreground">Signing you in…</p>
       <HandleSSOCallback
-        navigateToApp={({ decorateUrl }) => go(decorateUrl("/dashboard"))}
+        navigateToApp={({ decorateUrl }) => go(decorateUrl("/discover"))}
         navigateToSignIn={() => go("/sign-in")}
         navigateToSignUp={() => go("/sign-in")}
       />

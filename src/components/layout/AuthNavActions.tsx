@@ -17,8 +17,8 @@ export function AuthNavActions({ mobile = false }: { mobile?: boolean }) {
     return (
       <div className={cn("flex gap-2", mobile && "flex-col")}>
         <Button asChild variant="hero" size={size} className={primary}>
-          <Link to="/dashboard">
-            Dashboard <ArrowRight />
+          <Link to="/discover">
+            Discover <ArrowRight />
           </Link>
         </Button>
         <Button variant="soft" size={size} className={secondary} onClick={() => void signOut()} disabled={signingOut}>

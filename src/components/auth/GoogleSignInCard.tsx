@@ -15,7 +15,7 @@ function GoogleLogo() {
 }
 
 /** Google-only sign-in. New members are created automatically on first Google sign-in. */
-export function GoogleSignInCard({ redirectTo = "/dashboard" }: { redirectTo?: string }) {
+export function GoogleSignInCard({ redirectTo = "/discover" }: { redirectTo?: string }) {
   const { isLoaded } = useAuth();
   const { signIn } = useSignIn();
   const [error, setError] = useState<string | null>(null);

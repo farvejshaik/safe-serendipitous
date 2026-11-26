@@ -10,8 +10,11 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
     const auth = await withNetworkRetry(() => getAuthState());
     if (!auth.userId) {
-      const back = location.pathname === "/onboarding" ? "/onboarding" : "/dashboard";
+      const back = location.pathname === "/onboarding" ? "/onboarding" : "/discover";
       throw redirect({ to: "/sign-in", search: { redirect: back } });
+    }
+    if (!auth.onboardingComplete && location.pathname !== "/onboarding") {
+      throw redirect({ to: "/onboarding" });
     }
     return { auth };
   },
