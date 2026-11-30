@@ -221,6 +221,66 @@ describe.skipIf(!enabled)("PostgreSQL discovery and mutual-match invariants", ()
     ok((await client().from("user_locations").update({ latitude: -60 }).eq("user_id", b)).error);
     expect(await feed()).toHaveLength(0);
   });
+  it("uses the exact radius tiers in the live database and returns at most 20 profiles", async () => {
+    const extra = Array.from({ length: 19 }, (_, index) => `${a}_extra_${index}`);
+    ids.push(...extra);
+    ok(
+      (
+        await client()
+          .from("profiles")
+          .insert(
+            extra.map((user_id) => ({
+              user_id,
+              display_name: "Isolated test member",
+              birth_date: "1995-01-01",
+              bio: "Temporary automated test",
+              city: "Test region",
+              gender: "female",
+              onboarding_completed_at: new Date().toISOString(),
+            })),
+          )
+      ).error,
+    );
+    ok(
+      (
+        await client()
+          .from("user_locations")
+          .insert(extra.map((user_id) => ({ user_id, latitude: -70, longitude: 30 })))
+      ).error,
+    );
+    ok(
+      (
+        await client()
+          .from("user_photos")
+          .insert(extra.map((user_id) => ({ user_id, storage_path: `${user_id}/fixture.png` })))
+      ).error,
+    );
+    const targets = [b, ...extra];
+    for (const [distance, expectedRadius] of [
+      [40, 50],
+      [70, 75],
+      [90, 100],
+      [130, 150],
+      [190, 200],
+      [230, 250],
+    ]) {
+      if (distance === undefined || expectedRadius === undefined)
+        throw new Error("Missing test radius");
+      ok(
+        (
+          await client()
+            .from("user_locations")
+            .update({ latitude: -70 + distance / 111.2 })
+            .in("user_id", targets)
+        ).error,
+      );
+      const result = await client().rpc("raave_discovery_feed", { p_user: a });
+      ok(result.error);
+      const value = result.data as { radius: number; profiles: unknown[] };
+      expect(value.radius).toBe(expectedRadius);
+      expect(value.profiles).toHaveLength(20);
+    }
+  });
   it("rejects under-18 birthdays in the database", async () => {
     const result = await client()
       .from("profiles")

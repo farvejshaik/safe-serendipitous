@@ -9,5 +9,5 @@
 - [x] Complete profile onboarding and editable profile/preferences (18+, gender, photo, 3–15 interests)
 - [x] Real location-filtered discovery, swipe like/pass, atomic mutual matching and blocking
 - [x] Matches and matched conversation views; redirect completed members to Discover
-- [x] Test onboarding, discovery, matching and privacy rules end to end (26 tests + signed-in browser flow)
+- [x] Test onboarding, discovery, matching and privacy rules end to end (27 tests + signed-in browser flow)
 - [ ] User: rotate the Clerk secret key; in Clerk Dashboard turn off phone sign-in and keep Google on (add own Google credentials before going live)
