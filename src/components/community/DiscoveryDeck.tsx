@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useTransform, useReducedMotion } from "framer-motion";
 import {
   Compass,
   Heart,
@@ -13,11 +13,11 @@ import {
   Loader2,
   Sparkles,
   ShieldBan,
-  MessageCircle,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { HeartBurst } from "./HeartBurst";
+import { MatchCelebration } from "./MatchCelebration";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,6 +47,8 @@ export function DiscoveryDeck() {
   const [error, setError] = useState<string | null>(null);
   const [match, setMatch] = useState<PersonCard | null>(null);
   const [blockOpen, setBlockOpen] = useState(false);
+  const [feedback, setFeedback] = useState<"like" | "pass" | null>(null);
+  const reduced = useReducedMotion();
   const guard = useRef(false);
   const person = feed.profiles.find((p) => !removed.includes(p.id));
 
@@ -58,7 +60,11 @@ export function DiscoveryDeck() {
     try {
       const result = await submit({ data: { target: person.id, action } });
       setDirection(action === "like" ? 1 : -1);
+      setFeedback(action);
       setRemoved((ids) => [...ids, person.id]);
+      // Keep the submission guard through the exit so the next card cannot be skipped accidentally.
+      await new Promise((resolve) => setTimeout(resolve, reduced ? 100 : action === "like" ? 620 : 360));
+      setFeedback(null);
       if (result.matched) {
         setMatch(person);
         void queryClient.invalidateQueries({ queryKey: ["raave", "matches"] });
@@ -192,9 +198,31 @@ export function DiscoveryDeck() {
         </div>
       ) : (
         <div className="mx-auto max-w-md">
-          <div className="relative">
-            <AnimatePresence mode="wait" custom={direction}>
+          <div className="relative isolate">
+            <AnimatePresence mode="wait" custom={direction} initial={false}>
               <SwipeCard key={person.id} person={person} busy={busy} onSwipe={act} />
+            </AnimatePresence>
+            <AnimatePresence>
+              {feedback && (
+                <motion.div
+                  key={feedback}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduced ? 0.08 : 0.15 }}
+                >
+                  {feedback === "like" ? <HeartBurst /> : (
+                    <motion.span
+                      className="absolute inset-0 flex items-center justify-center text-muted-foreground"
+                      initial={{ opacity: 0, x: 0, scale: 0.9 }}
+                      animate={{ opacity: [0, 0.65, 0], x: reduced ? 0 : -35, scale: reduced ? 1 : 0.85 }}
+                      transition={{ duration: reduced ? 0.1 : 0.3 }}
+                    ><X className="size-14" strokeWidth={1.5} /></motion.span>
+                  )}
+                </motion.div>
+              )}
             </AnimatePresence>
           </div>
           <div className="mt-5 flex items-center justify-center gap-7">
@@ -218,7 +246,11 @@ export function DiscoveryDeck() {
               disabled={busy}
               onClick={() => void act("like")}
             >
-              {busy ? <Loader2 className="animate-spin" /> : <Heart />}
+              {busy && !feedback ? <Loader2 className="animate-spin" /> : (
+                <motion.span animate={feedback === "like" && !reduced ? { scale: [1, 1.35, 0.85, 1] } : { scale: 1 }} transition={{ duration: 0.45 }}>
+                  <Heart className={feedback === "like" ? "fill-current" : ""} />
+                </motion.span>
+              )}
             </Button>
           </div>
           <div className="mt-5 flex justify-center">
@@ -247,46 +279,7 @@ export function DiscoveryDeck() {
         </div>
       )}
 
-      <Dialog
-        open={Boolean(match)}
-        onOpenChange={(open) => {
-          if (!open) setMatch(null);
-        }}
-      >
-        <DialogContent className="max-w-sm text-center">
-          <Sparkles className="mx-auto mt-3 size-9 text-brand-magenta" />
-          <DialogTitle className="mt-2 text-center text-3xl font-extrabold text-gradient">
-            It’s a Match!
-          </DialogTitle>
-          <DialogDescription>You and {match?.name} liked each other.</DialogDescription>
-          <div className="my-5 flex justify-center gap-3">
-            {[me.photoUrl, match?.photoUrl].map((url, i) => (
-              <div
-                key={i}
-                className="size-24 overflow-hidden rounded-full border-4 border-secondary bg-secondary"
-              >
-                {url ? (
-                  <img
-                    src={url}
-                    alt={i === 0 ? "You" : (match?.name ?? "Your match")}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <UserRound className="m-auto mt-7 size-8 text-brand-purple" />
-                )}
-              </div>
-            ))}
-          </div>
-          <Button asChild variant="hero">
-            <Link to="/messages">
-              <MessageCircle /> View messages
-            </Link>
-          </Button>
-          <Button variant="ghost" onClick={() => setMatch(null)}>
-            Keep discovering
-          </Button>
-        </DialogContent>
-      </Dialog>
+      <MatchCelebration match={match} myPhoto={me.photoUrl} onClose={() => setMatch(null)} />
       <AlertDialog open={blockOpen} onOpenChange={setBlockOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -319,6 +312,7 @@ function SwipeCard({
   const rotate = useTransform(x, [-250, 250], [-14, 14]);
   const likeOpacity = useTransform(x, [15, 100], [0, 1]);
   const passOpacity = useTransform(x, [-100, -15], [1, 0]);
+  const reduced = useReducedMotion();
   return (
     <motion.article
       aria-label={`${person.name}'s profile`}
@@ -329,14 +323,20 @@ function SwipeCard({
       onDragEnd={(_, info) => {
         if (Math.abs(info.offset.x) > 100) void onSwipe(info.offset.x > 0 ? "like" : "pass");
       }}
-      style={{ x, rotate, touchAction: "pan-y" }}
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
+      style={{ x, rotate: reduced ? 0 : rotate, touchAction: "pan-y" }}
+      initial={{ opacity: 0, scale: reduced ? 1 : 0.97, y: reduced ? 0 : 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
       variants={{
-        leave: (direction: number) => ({ x: direction * 450, opacity: 0, rotate: direction * 15 }),
+        leave: (direction: number) => ({
+          x: reduced ? 0 : direction * 450,
+          opacity: 0,
+          rotate: reduced ? 0 : direction > 0 ? 12 : -7,
+          scale: reduced || direction > 0 ? 1 : 0.94,
+          transition: { duration: reduced ? 0.1 : direction > 0 ? 0.5 : 0.28, ease: "easeIn" },
+        }),
       }}
       exit="leave"
-      transition={{ duration: 0.25 }}
+      transition={{ duration: reduced ? 0.1 : 0.22, ease: "easeOut" }}
       className="overflow-hidden rounded-lg border border-border bg-card shadow-card"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
@@ -354,13 +354,13 @@ function SwipeCard({
           style={{ opacity: likeOpacity }}
           className="absolute left-5 top-6 -rotate-12 rounded-lg border-4 border-primary bg-background/90 px-4 py-2 text-2xl font-extrabold text-primary"
         >
-          LIKE
+          <Heart className="size-9 fill-current" />
         </motion.span>
         <motion.span
           style={{ opacity: passOpacity }}
-          className="absolute right-5 top-6 rotate-12 rounded-lg border-4 border-destructive bg-background/90 px-4 py-2 text-2xl font-extrabold text-destructive"
+          className="absolute right-5 top-6 rotate-12 rounded-lg border-2 border-border bg-background/90 px-4 py-2 text-muted-foreground"
         >
-          PASS
+          <X className="size-8" strokeWidth={1.5} />
         </motion.span>
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1.5 text-xs font-bold text-brand-purple shadow-soft">
           <Sparkles className="size-3.5" />
