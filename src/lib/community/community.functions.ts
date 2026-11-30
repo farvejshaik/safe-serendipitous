@@ -5,6 +5,7 @@ import { profileSchema, type PersonCard, type ProfileData } from "./rules";
 export const getProfile = createServerFn({ method: "GET" }).handler(
   async (): Promise<ProfileData> => {
     const { memberAccess, checkDb } = await import("./access.server");
+    const { profilePhotoUrl } = await import("./photos.server");
     const { userId, db, profile: p } = await memberAccess();
     const [pref, picks, photo, location] = await Promise.all([
       db.from("user_preferences").select("*").eq("user_id", userId).maybeSingle(),
@@ -19,7 +20,7 @@ export const getProfile = createServerFn({ method: "GET" }).handler(
     ]);
     [pref.error, picks.error, photo.error, location.error].forEach(checkDb);
     const path = photo.data?.[0]?.storage_path ?? "";
-    const image = path ? await db.storage.from("profile-photos").createSignedUrl(path, 600) : null;
+    const photoUrl = await profilePhotoUrl(db, path);
     return {
       displayName: p?.display_name ?? "",
       birthDate: p?.birth_date ?? "",
@@ -29,7 +30,7 @@ export const getProfile = createServerFn({ method: "GET" }).handler(
       interestedIn: pref.data?.interested_in ?? [],
       interests: picks.data?.map((i) => i.interest_id) ?? [],
       photoPath: path,
-      photoUrl: image?.data?.signedUrl ?? null,
+      photoUrl,
       minAge: pref.data?.min_age ?? 18,
       maxAge: pref.data?.max_age ?? 99,
       discoverable: p?.discoverable ?? true,
@@ -44,7 +45,6 @@ export const saveProfile = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { memberAccess, checkDb } = await import("./access.server");
     const { userId, db } = await memberAccess();
-    if (!data.photoPath.startsWith(`${userId}/`)) throw new Error("Upload your own profile photo.");
     const { error } = await db.rpc("save_raave_profile", {
       p_user: userId,
       p_profile: {
@@ -61,34 +61,30 @@ export const saveProfile = createServerFn({ method: "POST" })
         min_age: data.minAge,
         max_age: data.maxAge,
       },
-      p_photo: data.photoPath,
+      // Never accept a client-controlled photo path.
+      p_photo: "",
     });
     checkDb(error);
     return { ok: true };
   });
 
-export const preparePhoto = createServerFn({ method: "POST" })
+export const assignPortrait = createServerFn({ method: "POST" })
   .validator((input: unknown) =>
     z
-      .object({
-        type: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        size: z
-          .number()
-          .positive()
-          .max(5 * 1024 * 1024),
-      })
+      .object({ gender: z.enum(["male", "female", "non_binary", "other", "prefer_not_to_say"]) })
       .parse(input),
   )
   .handler(async ({ data }) => {
     const { memberAccess, checkDb } = await import("./access.server");
+    const { profilePhotoUrl } = await import("./photos.server");
     const { userId, db } = await memberAccess();
-    const path = `${userId}/${crypto.randomUUID()}.${data.type === "image/jpeg" ? "jpg" : data.type.split("/")[1]}`;
-    const { data: upload, error } = await db.storage
-      .from("profile-photos")
-      .createSignedUploadUrl(path);
+    const { data: path, error } = await db.rpc("assign_raave_avatar", {
+      p_user: userId,
+      p_gender: data.gender,
+    });
     checkDb(error);
-    if (!upload) throw new Error("We couldn't prepare your photo upload.");
-    return { path, token: upload.token };
+    if (!path) throw new Error("We couldn't assign your portrait. Please try again.");
+    return { photoPath: path, photoUrl: await profilePhotoUrl(db, path) };
   });
 
 export const saveLocation = createServerFn({ method: "POST" })
@@ -110,6 +106,7 @@ export const saveLocation = createServerFn({ method: "POST" })
 
 export const getFeed = createServerFn({ method: "GET" }).handler(async () => {
   const { memberAccess, checkDb } = await import("./access.server");
+  const { profilePhotoUrl } = await import("./photos.server");
   const { userId, db, profile } = await memberAccess();
   if (!profile?.onboarding_completed_at)
     return { profiles: [] as PersonCard[], radius: 50, needsLocation: false, paused: false };
@@ -149,11 +146,9 @@ export const getFeed = createServerFn({ method: "GET" }).handler(async () => {
   const radius = payload.radius;
   const cards = await Promise.all(
     payload.profiles.map(async (row) => {
-      const image = row.photoPath
-        ? await db.storage.from("profile-photos").createSignedUrl(row.photoPath, 600)
-        : null;
+      const photoUrl = await profilePhotoUrl(db, row.photoPath);
       const { photoPath: _path, ...card } = row;
-      return { ...card, photoUrl: image?.data?.signedUrl ?? null } satisfies PersonCard;
+      return { ...card, photoUrl } satisfies PersonCard;
     }),
   );
   return { profiles: cards, radius, needsLocation: false, paused: false };
@@ -189,20 +184,19 @@ export const blockUser = createServerFn({ method: "POST" })
 
 export const getMatches = createServerFn({ method: "GET" }).handler(async () => {
   const { memberAccess, checkDb } = await import("./access.server");
+  const { profilePhotoUrl } = await import("./photos.server");
   const { userId, db } = await memberAccess();
   const { data: matches, error } = await db.rpc("raave_connections", { p_user: userId });
   checkDb(error);
   return Promise.all(
     (matches ?? []).map(async (m) => {
-      const image = m.photo_path
-        ? await db.storage.from("profile-photos").createSignedUrl(m.photo_path, 600)
-        : null;
+      const photoUrl = await profilePhotoUrl(db, m.photo_path);
       return {
         id: m.id,
         userId: m.user_id,
         name: m.display_name,
         city: m.city,
-        photoUrl: image?.data?.signedUrl ?? null,
+        photoUrl,
         conversationId: m.conversation_id,
         matchedAt: m.matched_at,
       };

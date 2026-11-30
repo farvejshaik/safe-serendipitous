@@ -22,6 +22,11 @@ const profile: ProfileInput = {
   discoverable: true,
 };
 describe("RaaVe profile rules", () => {
+  it("allows profile completion without a photo upload", () => {
+    const { photoPath: _photo, ...withoutPhoto } = profile;
+    expect(profileSchema.parse(withoutPhoto).photoPath).toBe("");
+    expect(profileSchema.safeParse({ ...profile, photoPath: "" }).success).toBe(true);
+  });
   it("requires at least 3 interests", () => {
     expect(profileSchema.safeParse({ ...profile, interests: ["music", "nature"] }).success).toBe(
       false,

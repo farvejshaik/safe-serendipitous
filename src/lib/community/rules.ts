@@ -63,7 +63,8 @@ export const profileSchema = z
           new Set(ids).size === ids.length && ids.every((id) => INTERESTS.some((i) => i.id === id)),
         "Choose valid interests.",
       ),
-    photoPath: z.string().min(1, "Upload a profile photo."),
+    // Client photo choices are ignored; the server assigns and preserves the portrait.
+    photoPath: z.string().default(""),
     minAge: z.number().int().min(18).max(120),
     maxAge: z.number().int().min(18).max(120),
     discoverable: z.boolean(),

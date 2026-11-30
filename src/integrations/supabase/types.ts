@@ -375,6 +375,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      assign_raave_avatar: {
+        Args: { p_gender: string; p_user: string }
+        Returns: string
+      }
       block_raave_user: {
         Args: { p_target: string; p_user: string }
         Returns: undefined

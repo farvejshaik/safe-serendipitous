@@ -37,4 +37,4 @@ use the editor.
 - Profiles, preferences and onboarding completion live in PostgreSQL, not Clerk metadata. Why: discovery and matching require transactional relational data.
 - Clerk-authenticated server functions verify identity before loading the service client, scope every operation by that identity, and return narrow DTOs; tables deny all browser access. Why: Clerk owns auth, and no Cloud Auth session or role is used.
 - Matching and profile completion use database transactions; pair advisory locks serialize swipes and blocks. Why: concurrent likes must create exactly one match and conversation.
-- Member photos use a private bucket with short-lived signed reads and owner-scoped uploads. Why: discovery must not expose public permanent photo URLs.
+- Predefined portraits use stable per-member identifiers in user_photos, resolved through a generated asset catalog; database advisory locks assign once and retain photos on gender changes. Legacy uploads remain private signed reads; new uploads are disabled. Why: shared fictional avatars are public media, not personal uploaded photographs.

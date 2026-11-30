@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  Camera,
   Check,
   CheckCircle2,
   Loader2,
@@ -28,7 +27,7 @@ import {
   profileSchema,
   type ProfileData,
 } from "@/lib/community/rules";
-import { preparePhoto, saveProfile } from "@/lib/community/community.functions";
+import { assignPortrait, saveProfile } from "@/lib/community/community.functions";
 import { cn } from "@/lib/utils";
 
 const TITLES = [
@@ -48,61 +47,22 @@ export function ProfileEditor({
 }) {
   const [form, setForm] = useState(initial);
   const [step, setStep] = useState(0);
-  const [preview, setPreview] = useState(initial.photoUrl);
-  const [uploading, setUploading] = useState(false);
+  const [assigning, setAssigning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
-  const uploadingGuard = useRef(false);
+  const assignmentGuard = useRef(false);
   const savingGuard = useRef(false);
   const save = useServerFn(saveProfile);
-  const prepare = useServerFn(preparePhoto);
+  const assign = useServerFn(assignPortrait);
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  useEffect(
-    () => () => {
-      if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
   function set<K extends keyof ProfileData>(key: K, value: ProfileData[K]) {
     setForm((p) => ({ ...p, [key]: value }));
     setError(null);
     setSaved(false);
-  }
-  async function upload(e: ChangeEvent<HTMLInputElement>) {
-    const photo = e.target.files?.[0];
-    if (!photo || uploadingGuard.current) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(photo.type) ||
-      photo.size > 5 * 1024 * 1024
-    ) {
-      setError("Choose a JPG, PNG or WebP photo under 5 MB.");
-      return;
-    }
-    uploadingGuard.current = true;
-    setUploading(true);
-    setError(null);
-    try {
-      const result = await prepare({
-        data: { type: photo.type as "image/jpeg" | "image/png" | "image/webp", size: photo.size },
-      });
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { error: uploadError } = await supabase.storage
-        .from("profile-photos")
-        .uploadToSignedUrl(result.path, result.token, photo, { contentType: photo.type });
-      if (uploadError) throw uploadError;
-      set("photoPath", result.path);
-      setPreview(URL.createObjectURL(photo));
-    } catch {
-      setError("We couldn’t upload your photo. Please try again.");
-    } finally {
-      uploadingGuard.current = false;
-      setUploading(false);
-    }
   }
   function toggle(key: "interests" | "interestedIn", id: string) {
     const current = form[key];
@@ -114,7 +74,7 @@ export function ProfileEditor({
     if (result.success) return null;
     const fields =
       step === 3
-        ? ["displayName", "birthDate", "bio", "city", "photoPath"]
+        ? ["displayName", "birthDate", "bio", "city"]
         : step === 0
           ? ["gender"]
           : step === 1
@@ -132,11 +92,26 @@ export function ProfileEditor({
       return;
     }
     if (step < 3) {
+      if (step === 0 && !form.photoPath) {
+        if (assignmentGuard.current) return;
+        assignmentGuard.current = true;
+        setAssigning(true);
+        try {
+          const portrait = await assign({ data: { gender: form.gender } });
+          setForm((current) => ({ ...current, ...portrait }));
+        } catch {
+          setError("We couldn’t assign your portrait. Please try again.");
+          return;
+        } finally {
+          assignmentGuard.current = false;
+          setAssigning(false);
+        }
+      }
       setStep((s) => s + 1);
       setError(null);
       return;
     }
-    if (savingGuard.current || uploading) return;
+    if (savingGuard.current || assigning) return;
     const parsed = profileSchema.safeParse(form);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Complete your profile.");
@@ -197,7 +172,7 @@ export function ProfileEditor({
           <h1 className="mt-5 text-3xl font-extrabold text-foreground">{TITLES[step]}</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {step === 3
-              ? "A real face, a few words, and the things that make you you."
+              ? "A few words, and the things that make you you."
               : step === 0
                 ? "This is your identity. It’s separate from who you’d like to meet."
                 : step === 1
@@ -209,34 +184,16 @@ export function ProfileEditor({
             <div className="mt-7 space-y-5">
               <div className="flex items-center gap-5">
                 <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-secondary">
-                  {preview ? (
-                    <img src={preview} alt="Your profile" className="size-full object-cover" />
+                  {form.photoUrl ? (
+                    <img
+                      src={form.photoUrl}
+                      alt="Your profile avatar"
+                      className="size-full object-cover"
+                    />
                   ) : (
-                    <Camera className="size-7 text-brand-purple" />
+                    <UserRound className="size-7 text-brand-purple" />
                   )}
                 </div>
-                <div>
-                  <Button
-                    variant="outline"
-                    type="button"
-                    onClick={() => file.current?.click()}
-                    disabled={uploading}
-                  >
-                    {uploading ? <Loader2 className="animate-spin" /> : <Camera />}
-                    {uploading ? "Uploading…" : preview ? "Change photo" : "Add photo"}
-                  </Button>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    JPG, PNG or WebP · up to 5 MB
-                  </p>
-                </div>
-                <input
-                  ref={file}
-                  type="file"
-                  aria-label="Profile photo"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => void upload(e)}
-                  className="hidden"
-                />
               </div>
               <div>
                 <label htmlFor="displayName" className="text-sm font-semibold">
@@ -477,9 +434,15 @@ export function ProfileEditor({
           variant="hero"
           size="lg"
           className="ml-auto min-w-40"
-          disabled={uploading || saving}
+          disabled={assigning || saving}
         >
-          {saving ? <Loader2 className="animate-spin" /> : step === 3 ? <Check /> : <ArrowRight />}
+          {saving || assigning ? (
+            <Loader2 className="animate-spin" />
+          ) : step === 3 ? (
+            <Check />
+          ) : (
+            <ArrowRight />
+          )}
           {saving
             ? "Saving…"
             : step === 3

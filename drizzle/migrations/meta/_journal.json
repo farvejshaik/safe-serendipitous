@@ -22,6 +22,20 @@
       "when": 1796015865556,
       "tag": "0002_bounded_discovery_and_match_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796018010179,
+      "tag": "0003_stable_predefined_profile_portraits",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796018303362,
+      "tag": "0004_use_completed_portrait_collection",
+      "breakpoints": true
     }
   ]
 }
