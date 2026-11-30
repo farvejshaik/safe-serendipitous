@@ -100,7 +100,7 @@ function DashboardPage() {
               to="/discover"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-purple underline-offset-4 hover:underline"
             >
-              Preview the discovery experience <ArrowRight className="size-4" />
+              Discover people <ArrowRight className="size-4" />
             </Link>
           </div>
         </div>

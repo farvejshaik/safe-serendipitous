@@ -392,6 +392,19 @@ export type Database = {
           user_id: string
         }[]
       }
+      raave_connections: {
+        Args: { p_user: string }
+        Returns: {
+          city: string
+          conversation_id: string
+          display_name: string
+          id: string
+          matched_at: string
+          photo_path: string
+          user_id: string
+        }[]
+      }
+      raave_discovery_feed: { Args: { p_user: string }; Returns: Json }
       record_swipe: {
         Args: { p_action: string; p_swiper: string; p_target: string }
         Returns: Json

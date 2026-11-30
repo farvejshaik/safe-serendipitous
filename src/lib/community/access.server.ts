@@ -5,9 +5,14 @@ export async function memberAccess() {
   const { isAuthenticated, userId } = await auth();
   if (!isAuthenticated || !userId) throw new Error("Please sign in again.");
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-  const { data: profile, error } = await db.from("profiles").select("*").eq("user_id", userId).maybeSingle();
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
   checkDb(error);
-  if (profile && profile.account_status !== "active") throw new Error("Your account is unavailable.");
+  if (profile && profile.account_status !== "active")
+    throw new Error("Your account is unavailable.");
   return { userId, db, profile };
 }
 export function checkDb(error: { message: string } | null) {

@@ -22,5 +22,8 @@ describe("Member pages", () => {
     expect(router.matchRoutes("/dashboard").at(-1)?.routeId).toBe("/_authenticated/dashboard");
     expect(router.matchRoutes("/onboarding").at(-1)?.routeId).toBe("/_authenticated/onboarding");
     expect(router.matchRoutes("/sign-in").at(-1)?.routeId).toBe("/sign-in");
+    for (const path of ["discover", "matches", "messages", "profile"]) {
+      expect(router.matchRoutes(`/${path}`).at(-1)?.routeId).toBe(`/_authenticated/${path}`);
+    }
   });
 });

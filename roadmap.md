@@ -6,8 +6,8 @@
 - [x] Log In / Log Out in the menu; Get Started button points to sign-in
 - [x] Verify sign-in (real SMS delivery untested) → onboarding → dashboard → log out end to end
 - [x] Replace phone sign-in with Continue with Google only
-- [ ] Complete profile onboarding and editable profile/preferences (18+, gender, photo, 3–15 interests)
-- [ ] Real location-filtered discovery, swipe like/pass, atomic mutual matching and blocking
-- [ ] Matches and matched conversation views; redirect completed members to Discover
-- [ ] Test onboarding, discovery, matching and privacy rules end to end
+- [x] Complete profile onboarding and editable profile/preferences (18+, gender, photo, 3–15 interests)
+- [x] Real location-filtered discovery, swipe like/pass, atomic mutual matching and blocking
+- [x] Matches and matched conversation views; redirect completed members to Discover
+- [x] Test onboarding, discovery, matching and privacy rules end to end (26 tests + signed-in browser flow)
 - [ ] User: rotate the Clerk secret key; in Clerk Dashboard turn off phone sign-in and keep Google on (add own Google credentials before going live)

@@ -15,6 +15,13 @@
       "when": 1795581437526,
       "tag": "0001_transactional_profile_and_safe_swipes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796015865556,
+      "tag": "0002_bounded_discovery_and_match_reads",
+      "breakpoints": true
     }
   ]
 }
