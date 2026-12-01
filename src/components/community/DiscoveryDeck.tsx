@@ -2,7 +2,13 @@ import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AnimatePresence, motion, useMotionValue, useTransform, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
 import {
   Compass,
   Heart,
@@ -63,7 +69,9 @@ export function DiscoveryDeck() {
       setFeedback(action);
       setRemoved((ids) => [...ids, person.id]);
       // Keep the submission guard through the exit so the next card cannot be skipped accidentally.
-      await new Promise((resolve) => setTimeout(resolve, reduced ? 100 : action === "like" ? 620 : 360));
+      await new Promise((resolve) =>
+        setTimeout(resolve, reduced ? 100 : action === "like" ? 620 : 360),
+      );
       setFeedback(null);
       if (result.matched) {
         setMatch(person);
@@ -150,7 +158,7 @@ export function DiscoveryDeck() {
           {error}
         </p>
       )}
-      {feed.needsLocation || feed.paused || !person ? (
+      {feed.needsLocation || feed.paused || (!person && !feedback) ? (
         <div className="mx-auto flex min-h-[460px] max-w-md flex-col items-center justify-center text-center">
           <span className="flex size-24 items-center justify-center rounded-full border border-primary/20 bg-secondary text-brand-purple">
             {feed.needsLocation ? <MapPin className="size-10" /> : <Compass className="size-10" />}
@@ -196,75 +204,96 @@ export function DiscoveryDeck() {
             </div>
           )}
         </div>
-      ) : (
-        <div className="mx-auto max-w-md">
-          <div className="relative isolate">
-            <AnimatePresence mode="wait" custom={direction} initial={false}>
+      ) : null}
+      <div
+        className={cn(
+          "mx-auto max-w-md",
+          (feed.needsLocation || feed.paused || (!person && !feedback)) && "hidden",
+        )}
+      >
+        <div className={cn("relative isolate", !person && feedback && "min-h-[460px]")}>
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            {person && !feed.needsLocation && !feed.paused && (
               <SwipeCard key={person.id} person={person} busy={busy} onSwipe={act} />
-            </AnimatePresence>
-            <AnimatePresence>
-              {feedback && (
-                <motion.div
-                  key={feedback}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduced ? 0.08 : 0.15 }}
-                >
-                  {feedback === "like" ? <HeartBurst /> : (
-                    <motion.span
-                      className="absolute inset-0 flex items-center justify-center text-muted-foreground"
-                      initial={{ opacity: 0, x: 0, scale: 0.9 }}
-                      animate={{ opacity: [0, 0.65, 0], x: reduced ? 0 : -35, scale: reduced ? 1 : 0.85 }}
-                      transition={{ duration: reduced ? 0.1 : 0.3 }}
-                    ><X className="size-14" strokeWidth={1.5} /></motion.span>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          <div className="mt-5 flex items-center justify-center gap-7">
-            <Button
-              size="icon"
-              variant="outline"
-              className="size-16 border-border bg-background text-muted-foreground shadow-soft [&_svg]:size-7"
-              aria-label="Pass"
-              title="Pass"
-              disabled={busy}
-              onClick={() => void act("pass")}
-            >
-              <X />
-            </Button>
-            <Button
-              size="icon"
-              variant="hero"
-              className="size-20 [&_svg]:size-8"
-              aria-label="Like"
-              title="Like"
-              disabled={busy}
-              onClick={() => void act("like")}
-            >
-              {busy && !feedback ? <Loader2 className="animate-spin" /> : (
-                <motion.span animate={feedback === "like" && !reduced ? { scale: [1, 1.35, 0.85, 1] } : { scale: 1 }} transition={{ duration: 0.45 }}>
-                  <Heart className={feedback === "like" ? "fill-current" : ""} />
-                </motion.span>
-              )}
-            </Button>
-          </div>
-          <div className="mt-5 flex justify-center">
-            <Button
-              variant="ghost"
-              className="text-xs text-muted-foreground"
-              disabled={busy}
-              onClick={() => setBlockOpen(true)}
-            >
-              <ShieldBan /> Block this member
-            </Button>
-          </div>
+            )}
+          </AnimatePresence>
+          <AnimatePresence>
+            {feedback && (
+              <motion.div
+                key={feedback}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[4/3]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0.08 : 0.15 }}
+              >
+                {feedback === "like" ? (
+                  <HeartBurst />
+                ) : (
+                  <motion.span
+                    className="absolute inset-0 flex items-center justify-center text-muted-foreground"
+                    initial={{ opacity: 0, x: 0, scale: 0.9 }}
+                    animate={{
+                      opacity: [0, 0.65, 0],
+                      x: reduced ? 0 : -35,
+                      scale: reduced ? 1 : 0.85,
+                    }}
+                    transition={{ duration: reduced ? 0.1 : 0.3 }}
+                  >
+                    <X className="size-14" strokeWidth={1.5} />
+                  </motion.span>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      )}
+        <div className="mt-5 flex items-center justify-center gap-7">
+          <Button
+            size="icon"
+            variant="outline"
+            className="size-16 border-border bg-background text-muted-foreground shadow-soft [&_svg]:size-7"
+            aria-label="Pass"
+            title="Pass"
+            disabled={busy}
+            onClick={() => void act("pass")}
+          >
+            <X />
+          </Button>
+          <Button
+            size="icon"
+            variant="hero"
+            className="size-20 [&_svg]:size-8"
+            aria-label="Like"
+            title="Like"
+            disabled={busy}
+            onClick={() => void act("like")}
+          >
+            {busy && !feedback ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <motion.span
+                animate={
+                  feedback === "like" && !reduced ? { scale: [1, 1.35, 0.85, 1] } : { scale: 1 }
+                }
+                transition={{ duration: 0.45 }}
+              >
+                <Heart className={feedback === "like" ? "fill-current" : ""} />
+              </motion.span>
+            )}
+          </Button>
+        </div>
+        <div className="mt-5 flex justify-center">
+          <Button
+            variant="ghost"
+            className="text-xs text-muted-foreground"
+            disabled={busy}
+            onClick={() => setBlockOpen(true)}
+          >
+            <ShieldBan /> Block this member
+          </Button>
+        </div>
+      </div>
       {!feed.needsLocation && (
         <div className="mt-5 flex justify-center">
           <Button
